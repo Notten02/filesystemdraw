@@ -4,17 +4,44 @@ A Go application that creates a visual tree map of a file structure based on Pow
 
 ## Usage
 
-### From PowerShell
+### Tree Output Mode (with `-out` flag)
+
+Generate a visual tree structure and exit:
 
 ```powershell
-Get-ChildItem -Recurse -Force | go run main.go
+# From PowerShell
+Get-ChildItem -Recurse -Force | go run main.go -out=true
+
+# From a saved file
+Get-Content example.txt | go run main.go -out=true
+
+# From GitHub Actions logs starting at line 370
+Get-Content github-actions-log.txt | go run main.go -start 370 -out=1
 ```
 
-### From a saved file
+### Interactive File Search Mode (default)
+
+When `-out` is not provided, the program enters interactive mode where you can search for files:
 
 ```powershell
 Get-Content example.txt | go run main.go
 ```
+
+In interactive mode you can:
+- **Check if a full path exists**: Enter a complete file path to get `true` or `false`
+  ```
+  > D:\a\project\.sonarqube\bin\Newtonsoft.Json.dll
+  true
+  ```
+  
+- **Search for a filename**: Enter just a filename to find all matching paths
+  ```
+  > Newtonsoft.Json.dll
+  Found 1 occurrence(s):
+    D:\a\project\.sonarqube\bin\Newtonsoft.Json.dll
+  ```
+
+- Type `exit` or `quit` to exit interactive mode
 
 ### From GitHub Actions logs
 
@@ -39,10 +66,14 @@ go build -o filesystemdraw.exe main.go
 Then use:
 
 ```powershell
-Get-ChildItem -Recurse -Force | .\filesystemdraw.exe
+# Tree output mode
+Get-ChildItem -Recurse -Force | .\filesystemdraw.exe -out=true
 
-# Or with GitHub Actions log starting from a specific line
-Get-Content log.txt | .\filesystemdraw.exe -start 370
+# Interactive search mode
+Get-Content log.txt | .\filesystemdraw.exe
+
+# With GitHub Actions log starting from a specific line
+Get-Content log.txt | .\filesystemdraw.exe -start 370 -out=1
 ```
 
 ## Features
@@ -51,8 +82,16 @@ Get-Content log.txt | .\filesystemdraw.exe -start 370
 - Automatically handles GitHub Actions log format (strips timestamps)
 - Start reading from a specific line with `-start` flag
 - Auto-detects end of directory listings
-- Creates visual tree structure with box-drawing characters
+- **Two modes of operation:**
+  - **Tree output mode** (`-out` flag): Creates visual tree structure with box-drawing characters
+  - **Interactive search mode** (default): Search for files by full path or filename
+- Case-insensitive file path matching
 - Handles both files and directories
+
+## Command Line Flags
+
+- `-start <line_number>`: Start reading from the specified line number (default: 0)
+- `-out <value>`: Output the tree structure and exit. Any non-empty value enables this mode
 
 ## Example Output
 
