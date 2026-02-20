@@ -1,0 +1,8 @@
+# Whitelist: ignore everything except README.md
+/*
+
+# explicitly allow
+!/README.md
+!*.go
+!/.gitignore
+
